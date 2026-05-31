@@ -234,7 +234,7 @@ h3 {
 .authGrid,
 .workGrid {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) 360px;
+  grid-template-columns: minmax(0, 1fr) clamp(300px, 24vw, 360px);
   gap: 20px;
   align-items: start;
 }
@@ -316,13 +316,24 @@ h3 {
 }
 
 .filters {
-  grid-template-columns: minmax(180px, 1.2fr) 180px 180px auto auto;
+  grid-template-columns: minmax(150px, 1.25fr) minmax(135px, 0.8fr) minmax(145px, 0.8fr) minmax(116px, auto) minmax(132px, auto);
+  align-items: end;
   background: var(--surface);
   border: 1px solid var(--border);
   border-radius: 8px;
   padding: 14px;
   margin-bottom: 16px;
   box-shadow: 0 8px 22px rgba(25, 35, 55, 0.06);
+}
+
+.filters label {
+  min-width: 0;
+}
+
+.filters button {
+  width: 100%;
+  min-width: 0;
+  white-space: nowrap;
 }
 
 label {
@@ -372,6 +383,7 @@ textarea:focus {
   gap: 9px;
   padding: 0 14px;
   font-weight: 900;
+  max-width: 100%;
 }
 
 .primary {
@@ -404,6 +416,11 @@ textarea:focus {
 .ghostButton:hover {
   background: var(--surface-2);
   border-color: #bac6d5;
+}
+
+.ghostButton:disabled {
+  opacity: 0.45;
+  cursor: default;
 }
 
 .carList {
@@ -443,9 +460,10 @@ textarea:focus {
 
 .photoWrap {
   position: relative;
-  aspect-ratio: 16 / 9;
+  height: 270px;
   background: #dfe6ef;
   flex: 0 0 auto;
+  overflow: hidden;
 }
 
 .photoWrap img {
@@ -453,6 +471,24 @@ textarea:focus {
   height: 100%;
   object-fit: cover;
   display: block;
+}
+
+.pagination {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  margin: 20px 0 4px;
+  padding: 12px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  box-shadow: 0 8px 22px rgba(25, 35, 55, 0.06);
+}
+
+.pagination span {
+  color: #344054;
+  font-weight: 850;
 }
 
 .photoFallback {
@@ -971,6 +1007,26 @@ textarea:focus {
   }
 }
 
+@media (max-width: 1280px) {
+  .workGrid {
+    grid-template-columns: 1fr;
+  }
+
+  .detailPanel {
+    position: static;
+  }
+
+  .filters {
+    grid-template-columns: repeat(3, minmax(150px, 1fr));
+  }
+}
+
+@media (max-width: 900px) {
+  .filters {
+    grid-template-columns: repeat(2, minmax(140px, 1fr));
+  }
+}
+
 @media (max-width: 720px) {
   main {
     padding: 18px;
@@ -997,6 +1053,14 @@ textarea:focus {
 
   .carCard {
     min-height: auto;
+  }
+
+  .photoWrap {
+    height: 230px;
+  }
+
+  .pagination {
+    flex-wrap: wrap;
   }
 
   .modalBackdrop {

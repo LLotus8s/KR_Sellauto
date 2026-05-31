@@ -108,6 +108,8 @@ const roleLabels = {
   guest: 'Гость'
 };
 
+const CARS_PER_PAGE = 6;
+
 function getRole(user) {
   return user?.role || 'guest';
 }
@@ -168,7 +170,18 @@ export default function App() {
         setReports({ power, expensive });
       }
     } catch (err) {
-      setError(`Демо-режим: ${err.message}. Выполните SQL-файлы из папки sql и запустите API для работы с PostgreSQL.`);
+      if (err.status === 401) {
+        setToken('');
+        setUser(null);
+        setCart([]);
+        localStorage.removeItem('sellauto-token');
+        localStorage.removeItem('sellauto-user');
+        setActive('auth');
+        setError('Сессия истекла. Войдите в аккаунт заново.');
+        return;
+      }
+
+      setError(`${err.message}. Проверьте, что backend запущен и SQL-файлы из папки sql выполнены в PostgreSQL.`);
     }
   }
 
@@ -463,6 +476,15 @@ function AuthPanel({ onLogin, onError }) {
 }
 
 function Catalog({ cars, filters, setFilters, applyFilters, resetFilters, onSelect, selectedCar, matches, role, onAddToCart, onEdit, canEditCar, cartIds }) {
+  const [page, setPage] = useState(1);
+  const totalPages = Math.max(1, Math.ceil(cars.length / CARS_PER_PAGE));
+  const currentPage = Math.min(page, totalPages);
+  const pageCars = cars.slice((currentPage - 1) * CARS_PER_PAGE, currentPage * CARS_PER_PAGE);
+
+  useEffect(() => {
+    setPage(1);
+  }, [cars.length, filters.model, filters.condition, filters.mileageLt]);
+
   return (
     <section className="workGrid">
       <div>
@@ -481,7 +503,7 @@ function Catalog({ cars, filters, setFilters, applyFilters, resetFilters, onSele
         </form>
 
         <div className="carList">
-          {cars.map((car) => (
+          {pageCars.map((car) => (
             <CarCard
               key={car.id}
               car={car}
@@ -493,6 +515,15 @@ function Catalog({ cars, filters, setFilters, applyFilters, resetFilters, onSele
               showCartAction={role === 'customer_seller'}
             />
           ))}
+        </div>
+        <div className="pagination">
+          <button className="ghostButton" type="button" onClick={() => setPage((value) => Math.max(1, value - 1))} disabled={currentPage === 1}>
+            Назад
+          </button>
+          <span>Страница {currentPage} из {totalPages}</span>
+          <button className="ghostButton" type="button" onClick={() => setPage((value) => Math.min(totalPages, value + 1))} disabled={currentPage === totalPages}>
+            Вперёд
+          </button>
         </div>
       </div>
       <aside className="detailPanel">

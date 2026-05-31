@@ -9,18 +9,28 @@ async function request(path, options = {}) {
     headers: { ...headers, ...(options.headers || {}) }
   });
 
-  if (!response.ok) {
-    let details = {};
-    try {
-      details = await response.json();
-    } catch {
-      details = { message: response.statusText };
+  const contentType = response.headers.get('content-type') || '';
+  const rawBody = response.status === 204 ? '' : await response.text();
+
+  if (!contentType.includes('application/json')) {
+    const looksLikeHtml = rawBody.trim().startsWith('<!doctype') || rawBody.trim().startsWith('<html');
+    if (looksLikeHtml) {
+      throw new Error(
+        'API вернул HTML вместо JSON. Закройте старый Node-процесс и запустите этот проект командами: npm run backend и npm run frontend.'
+      );
     }
-    throw new Error(details.message || 'Ошибка запроса');
+    throw new Error('API вернул ответ не в формате JSON');
   }
 
-  if (response.status === 204) return null;
-  return response.json();
+  const data = rawBody ? JSON.parse(rawBody) : null;
+
+  if (!response.ok) {
+    const error = new Error(data?.message || response.statusText || 'Ошибка запроса');
+    error.status = response.status;
+    throw error;
+  }
+
+  return data;
 }
 
 export const api = {
